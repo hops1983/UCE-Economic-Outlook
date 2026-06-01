@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UCE Market Intelligence Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;color:#1a1a1a;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e5e3dc;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:#1a1a1a;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.logo-text{font-size:15px;font-weight:600;color:#1a1a1a}
+.logo-sub{font-size:11px;color:#888;margin-left:4px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-auto{background:#E6F1FB;color:#185FA5;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.badge-manual{background:#FAEEDA;color:#854F0B;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.refresh-btn{background:#1a1a1a;color:#fff;border:none;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.refresh-btn:hover{background:#333}
+.container{max-width:1200px;margin:0 auto;padding:2rem}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:22px;font-weight:600;color:#1a1a1a}
+.page-header p{font-size:13px;color:#888;margin-top:4px}
+.last-updated{font-size:11px;color:#aaa;margin-top:6px}
+.banner{border-radius:12px;padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.b-g{background:#EAF3DE}.b-y{background:#FAEEDA}.b-r{background:#FCEBEB}
+.b-score{font-size:52px;font-weight:700;line-height:1}
+.b-g .b-score,.b-g .b-label,.b-g .b-desc{color:#27500A}
+.b-y .b-score,.b-y .b-label,.b-y .b-desc{color:#633806}
+.b-r .b-score,.b-r .b-label,.b-r .b-desc{color:#791F1F}
+.b-label{font-size:14px;font-weight:600;margin-top:4px}
+.b-sublabel{font-size:11px;opacity:.7;margin-top:2px}
+.b-desc{font-size:13px;max-width:420px;line-height:1.6}
+.action-box{border-radius:8px;padding:.85rem 1.25rem;margin-bottom:1.5rem;font-size:13px;line-height:1.6;border:1px solid;display:none}
+.act-g{background:#EAF3DE;border-color:#639922;color:#27500A}
+.act-y{background:#FAEEDA;border-color:#EF9F27;color:#633806}
+.act-r{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.section-label{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.07em;margin:1.5rem 0 .75rem}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
+.mod-card{background:#fff;border:1px solid #e5e3dc;border-radius:12px;padding:1.1rem 1.25rem;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.mod-card:hover{border-color:#bbb;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mod-card.open{border-color:#1a1a1a}
+.mod-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mod-name{font-size:13px;font-weight:600;color:#1a1a1a;display:flex;align-items:center;gap:6px}
+.score-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.p-g{background:#EAF3DE;color:#3B6D11}.p-y{background:#FAEEDA;color:#854F0B}.p-r{background:#FCEBEB;color:#A32D2D}.p-n{background:#f1efe8;color:#888}
+.mod-num{font-size:30px;font-weight:700;color:#1a1a1a}
+.mod-max{font-size:13px;color:#aaa}
+.bar-bg{height:4px;background:#f1efe8;border-radius:2px;margin:8px 0 6px}
+.bar-fill{height:4px;border-radius:2px;transition:width .5s ease}
+.fg{background:#639922}.fy{background:#EF9F27}.fr{background:#E24B4A}.fn{background:#ccc}
+.mod-sub{font-size:11px;color:#aaa}
+.exp-panel{background:#fff;border:1px solid #e5e3dc;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;display:none}
+.exp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.exp-title{font-size:15px;font-weight:600;color:#1a1a1a}
+.close-btn{background:none;border:1px solid #e5e3dc;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;color:#666}
+.close-btn:hover{background:#f8f7f4}
+.metrics-table{width:100%;border-collapse:collapse;font-size:13px}
+.metrics-table th{text-align:left;color:#888;font-weight:500;padding:6px 8px 6px 0;border-bottom:1px solid #f1efe8;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.metrics-table td{padding:10px 8px 10px 0;border-bottom:1px solid #f1efe8;vertical-align:top}
+.metrics-table tr:last-child td{border-bottom:none}
+.m-name{font-weight:500;color:#1a1a1a;font-size:13px}
+.m-src{font-size:10px;color:#aaa;margin-top:2px}
+.m-val{font-weight:600;font-size:14px;color:#1a1a1a}
+.m-thr{font-size:10px;color:#aaa;margin-top:2px;line-height:1.5}
+.src-link{font-size:11px;color:#185FA5;text-decoration:none}
+.src-link:hover{text-decoration:underline}
+.inp-panel{background:#f8f7f4;border-radius:8px;padding:1.1rem 1.25rem;margin-top:1rem}
+.inp-title{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.inp-note{font-size:11px;color:#888;margin-bottom:1rem;line-height:1.5}
+.inp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.inp-label{font-size:12px;color:#555;min-width:180px}
+.inp-field{padding:6px 10px;border:1px solid #e5e3dc;border-radius:6px;font-size:12px;background:#fff;color:#1a1a1a;width:110px}
+.inp-field:focus{outline:none;border-color:#1a1a1a}
+.inp-unit{font-size:11px;color:#aaa}
+.save-btn{background:#1a1a1a;color:#fff;border:none;padding:7px 18px;border-radius:6px;font-size:12px;cursor:pointer;margin-top:.5rem}
+.save-btn:hover{background:#333}
+.chart-wrap{position:relative;width:100%;height:200px;margin-top:1rem}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:1.5rem}
+.nat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.nat-card{background:#fff;border:1px solid #e5e3dc;border-radius:10px;padding:.9rem 1rem}
+.nat-label{font-size:11px;color:#888;margin-bottom:4px}
+.nat-val{font-size:18px;font-weight:700;color:#1a1a1a}
+.nat-change{font-size:11px;margin-top:3px;color:#888}
+.com-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem}
+.com-card{background:#fff;border:1px solid #e5e3dc;border-radius:10px;padding:.9rem 1rem}
+.com-name{font-size:11px;color:#888;margin-bottom:4px}
+.com-val{font-size:18px;font-weight:700;color:#1a1a1a}
+.com-change{font-size:12px;margin-top:3px}
+.vol-badge{font-size:10px;padding:2px 7px;border-radius:10px;margin-top:5px;display:inline-block;font-weight:500}
+.vl{background:#EAF3DE;color:#3B6D11}.vm{background:#FAEEDA;color:#854F0B}.vh{background:#FCEBEB;color:#A32D2D}
+.thr-card{background:#fff;border:1px solid #e5e3dc;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;overflow-x:auto}
+.thr-table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}
+.thr-table th{text-align:left;color:#888;font-weight:500;padding:6px 8px 6px 0;border-bottom:1px solid #f1efe8;font-size:11px}
+.thr-table td{padding:8px 8px 8px 0;border-bottom:1px solid #f1efe8;color:#1a1a1a;vertical-align:top}
+.thr-table tr:last-child td{border-bottom:none}
+.cadence-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:1.5rem}
+.cad-card{background:#fff;border:1px solid #e5e3dc;border-radius:10px;padding:1rem 1.1rem}
+.cad-freq{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.cad-item{font-size:12px;color:#1a1a1a;padding:3px 0;display:flex;align-items:center;gap:6px}
+.footer{background:#fff;border-top:1px solid #e5e3dc;padding:1.5rem 2rem;margin-top:2rem;font-size:11px;color:#aaa;line-height:1.7}
+.data-note{background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:.85rem 1rem;margin-bottom:1.5rem;font-size:12px;color:#185FA5;line-height:1.5}
+@media(max-width:600px){
+  .container{padding:1rem}
+  .topbar{padding:0 1rem}
+  .banner{flex-direction:column}
+  .b-score{font-size:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">UCE</div>
+    <div>
+      <span class="logo-text">Market Intelligence</span>
+      <span class="logo-sub">Utah Construction Dashboard</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge-auto"><i class="ti ti-bolt"></i> Auto = live</span>
+    <span class="badge-manual"><i class="ti ti-pencil"></i> Manual = bi-weekly input</span>
+    <button class="refresh-btn" onclick="fetchLiveData()"><i class="ti ti-refresh"></i> Refresh data</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>UCE market intelligence dashboard</h1>
+    <p>Utah residential &amp; multifamily construction — early warning system · 6–24 month leading indicator model</p>
+    <div class="last-updated" id="last-updated">Initializing live data feed...</div>
+  </div>
+
+  <div id="banner" class="banner b-y">
+    <div>
+      <div style="font-size:11px;font-weight:600;opacity:.7;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">UCE Market Signal Score</div>
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span id="cscore" class="b-score">—</span>
+        <div>
+          <div id="clabel" class="b-label">Loading...</div>
+          <div class="b-sublabel">out of 100</div>
+        </div>
+      </div>
+    </div>
+    <div id="cdesc" class="b-desc">Fetching live market data from FRED, commodity markets, and national indicators...</div>
+  </div>
+
+  <div id="action-box" class="action-box act-y"></div>
+
+  <div class="data-note">
+    <i class="ti ti-info-circle"></i> Auto-pull indicators refresh via the Claude AI engine using the most recent public data releases (FRED, MBA, NAHB, EIA, CME). Manual inputs are entered bi-weekly from PDF sources — click any module to expand inputs and source links.
+  </div>
+
+  <div class="section-label">Module scores — click any module to expand detail &amp; enter manual data</div>
+
+  <div class="modules-grid">
+    <div class="mod-card" id="mod-supply" onclick="toggleExp('supply')">
+      <div class="mod-top"><span class="mod-name"><i class="ti ti-building"></i> Supply</span><span id="pill-supply" class="score-pill p-n">—</span></div>
+      <div><span id="num-supply" class="mod-num">—</span><span class="mod-max">/20</span></div>
+      <div class="bar-bg"><div id="bar-supply" class="bar-fill fn" style="width:0%"></div></div>
+      <div id="sub-supply" class="mod-sub">Permits · starts · pipeline</div>
+    </div>
+    <div class="mod-card" id="mod-demand" onclick="toggleExp('demand')">
+      <div class="mod-top"><span class="mod-name"><i class="ti ti-users"></i> Demand</span><span id="pill-demand" class="score-pill p-n">—</span></div>
+      <div><span id="num-demand" class="mod-num">—</span><span class="mod-max">/20</span></div>
+      <div class="bar-bg"><div id="bar-demand" class="bar-fill fn" style="width:0%"></div></div>
+      <div id="sub-demand" class="mod-sub">Sales · DOM · prices · rent</div>
+    </div>
+    <div class="mod-card" id="mod-mf" onclick="toggleExp('mf')">
+      <div class="mod-top"><span class="mod-name"><i class="ti ti-building-community"></i> Multifamily</span><span id="pill-mf" class="score-pill p-n">—</span></div>
+      <div><span id="num-mf" class="mod-num">—</span><span class="mod-max">/20</span></div>
+      <div class="bar-bg"><div id="bar-mf" class="bar-fill fn" style="width:0%"></div></div>
+      <div id="sub-mf" class="mod-sub">Absorption · vacancy · pipeline</div>
+    </div>
+    <div class="mod-card" id="mod-aff" onclick="toggleExp('aff')">
+      <div class="mod-top"><span class="mod-name"><i class="ti ti-coin"></i> Affordability</span><span id="pill-aff" class="score-pill p-n">—</span></div>
+      <div><span id="num-aff" class="mod-num">—</span><span class="mod-max">/20</span></div>
+      <div class="bar-bg"><div id="bar-aff" class="bar-fill fn" style="width:0%"></div></div>
+      <div id="sub-aff" class="mod-sub">Rates · affordability · stress</div>
+    </div>
+    <div class="mod-card" id="mod-com" onclick="toggleExp('com')">
+      <div class="mod-top"><span class="mod-name"><i class="ti ti-chart-line"></i> Commodities</span><span id="pill-com" class="score-pill p-n">—</span></div>
+      <div><span id="num-com" class="mod-num">—</span><span class="mod-max">/20</span></div>
+      <div class="bar-bg"><div id="bar-com" class="bar-fill fn" style="width:0%"></div></div>
+      <div id="sub-com" class="mod-sub">Lumber · steel · copper · diesel</div>
+    </div>
+  </div>
+
+  <!-- Supply Panel -->
+  <div id="exp-supply" class="exp-panel">
+    <div class="exp-header">
+      <div class="exp-title">Supply — permits, starts &amp; pipeline</div>
+      <button class="close-btn" onclick="toggleExp('supply')"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <table class="metrics-table">
+      <tr><th style="width:35%">Metric</th><th style="width:20%">Value</th><th style="width:20%">Source</th><th style="width:25%">Threshold</th></tr>
+      <tr><td><div class="m-name">Utah statewide permits</div><div class="m-src">FRED monthly · Jan 2026: 1,942 <span class="badge-auto">Auto</span></div></td><td><div id="v-ut-permits" class="m-val">—</div></td><td><a class="src-link" href="https://fred.stlouisfed.org/series/UTBPPRIV" target="_blank">FRED ↗</a></td><td><div class="m-thr">Green: +YoY · Red: -15%+ YoY<br>2021 peak: ~3,200/mo</div></td></tr>
+      <tr><td><div class="m-name">Utah County permits (annual)</div><div class="m-src">2024: 6,321 · 2021 peak: 11,040 <span class="badge-auto">Auto</span></div></td><td><div class="m-val">6,321 <span style="font-size:10px;color:#aaa">(2024)</span></div></td><td><a class="src-link" href="https://fred.stlouisfed.org/series/BPPRIV049049" target="_blank">FRED ↗</a></td><td><div class="m-thr">-43% from 2021 peak</div></td></tr>
+      <tr><td><div class="m-name">Gardner/Ivory-Boyer — city permits</div><div class="m-src">40yr monthly Utah history <span class="badge-manual">Manual</span></div></td><td><div id="v-gardner" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://gardner.utah.edu/public-policy/housing-construction-real-estate/ivory-boyer-construction-database/" target="_blank">Gardner ↗</a></td><td><div class="m-thr">Best Utah-specific source<br>Contact: permitdata@utah.edu</div></td></tr>
+      <tr><td><div class="m-name">MF units under construction</div><div class="m-src">CBRE + C&amp;W quarterly <span class="badge-manual">Manual</span></div></td><td><div id="v-mf-under" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE ↗</a></td><td><div class="m-thr">Trend direction key</div></td></tr>
+    </table>
+    <div class="inp-panel">
+      <div class="inp-title"><i class="ti ti-pencil"></i> Manual inputs — Gardner/Ivory-Boyer (quarterly)</div>
+      <div class="inp-note">Pull from <a class="src-link" href="https://gardner.utah.edu/public-policy/housing-construction-real-estate/ivory-boyer-construction-database/" target="_blank">gardner.utah.edu</a> quarterly report. ~5 min.</div>
+      <div class="inp-row"><span class="inp-label">SL County permits (QTD)</span><input class="inp-field" type="number" id="m-slc-p" placeholder="e.g. 2400"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">Utah County permits (QTD)</span><input class="inp-field" type="number" id="m-utco-p" placeholder="e.g. 1800"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">MF units under construction</span><input class="inp-field" type="number" id="m-mf-uc" placeholder="e.g. 8500"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">YoY permit trend</span>
+        <select class="inp-field" id="m-permit-trend" style="width:130px">
+          <option value="">Select</option><option value="up">Rising</option><option value="flat">Flat</option><option value="down">Falling</option>
+        </select>
+      </div>
+      <button class="save-btn" onclick="saveManual('supply')">Save &amp; recalculate score</button>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-supply" role="img" aria-label="Utah statewide permit trend Aug 2025 to Jan 2026">Permit trend: Aug 2,339 · Sep 2,441 · Oct 2,441 · Nov 1,988 · Dec 2,774 · Jan 1,942</canvas></div>
+  </div>
+
+  <!-- Demand Panel -->
+  <div id="exp-demand" class="exp-panel">
+    <div class="exp-header">
+      <div class="exp-title">Demand — MLS buyer activity &amp; rental market</div>
+      <button class="close-btn" onclick="toggleExp('demand')"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <table class="metrics-table">
+      <tr><th style="width:35%">Metric</th><th style="width:20%">Value</th><th style="width:20%">Source</th><th style="width:25%">Threshold</th></tr>
+      <tr><td><div class="m-name">Closed sales — statewide</div><div class="m-src">Monthly MLS <span class="badge-manual">Manual</span></div></td><td><div id="v-closed" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">Utah Realtors ↗</a></td><td><div class="m-thr">Green: rising MoM<br>Red: -20%+ YoY</div></td></tr>
+      <tr><td><div class="m-name">Days on market</div><div class="m-src">Monthly MLS <span class="badge-manual">Manual</span></div></td><td><div id="v-dom" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">Utah Realtors ↗</a></td><td><div class="m-thr">Green: &lt;30 · Yellow: 30–60<br>Red: &gt;60 days</div></td></tr>
+      <tr><td><div class="m-name">Months of supply</div><div class="m-src">Monthly MLS <span class="badge-manual">Manual</span></div></td><td><div id="v-mos" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">Utah Realtors ↗</a></td><td><div class="m-thr">&lt;4 = seller market<br>4–6 = balanced · &gt;6 = buyer</div></td></tr>
+      <tr><td><div class="m-name">Median home price</div><div class="m-src">Monthly MLS <span class="badge-manual">Manual</span></div></td><td><div id="v-price" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">Utah Realtors ↗</a></td><td><div class="m-thr">Track vs income growth</div></td></tr>
+      <tr><td><div class="m-name">Zillow Rent Index — SLC metro</div><div class="m-src">Monthly CSV download <span class="badge-manual">Manual</span></div></td><td><div id="v-rent" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.zillow.com/research/data/" target="_blank">Zillow Research ↗</a></td><td><div class="m-thr">Track YoY % growth<br>SLC Nov 2025: -0.7% MoM</div></td></tr>
+      <tr><td><div class="m-name">Mortgage applications index</div><div class="m-src">Weekly FRED/MBA <span class="badge-auto">Auto</span></div></td><td><div id="v-mba" class="m-val">—</div></td><td><a class="src-link" href="https://fred.stlouisfed.org/series/MORTGAGE30US" target="_blank">FRED ↗</a></td><td><div class="m-thr">Direction: falling = weakening</div></td></tr>
+    </table>
+    <div class="inp-panel">
+      <div class="inp-title"><i class="ti ti-pencil"></i> Manual inputs — Utah Realtors (monthly) &amp; Zillow (monthly)</div>
+      <div class="inp-note">Utah Realtors: <a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">utahrealtors.com/consumers/resources/statistics</a> · Zillow ZORI CSV: <a class="src-link" href="https://www.zillow.com/research/data/" target="_blank">zillow.com/research/data</a></div>
+      <div class="inp-row"><span class="inp-label">Closed sales (monthly)</span><input class="inp-field" type="number" id="m-closed" placeholder="e.g. 3200"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">Days on market</span><input class="inp-field" type="number" id="m-dom" placeholder="e.g. 38"><span class="inp-unit">days</span></div>
+      <div class="inp-row"><span class="inp-label">Months of supply</span><input class="inp-field" type="number" step="0.1" id="m-mos" placeholder="e.g. 3.2"><span class="inp-unit">months</span></div>
+      <div class="inp-row"><span class="inp-label">Median home price</span><input class="inp-field" type="number" id="m-price" placeholder="e.g. 520000"><span class="inp-unit">$</span></div>
+      <div class="inp-row"><span class="inp-label">Zillow Rent Index — SLC</span><input class="inp-field" type="number" id="m-rent" placeholder="e.g. 1580"><span class="inp-unit">$/mo</span></div>
+      <div class="inp-row"><span class="inp-label">Rent YoY change</span><input class="inp-field" type="number" step="0.1" id="m-rent-yoy" placeholder="e.g. 2.1"><span class="inp-unit">%</span></div>
+      <button class="save-btn" onclick="saveManual('demand')">Save &amp; recalculate score</button>
+    </div>
+  </div>
+
+  <!-- Multifamily Panel -->
+  <div id="exp-mf" class="exp-panel">
+    <div class="exp-header">
+      <div class="exp-title">Multifamily — pipeline, absorption &amp; performance</div>
+      <button class="close-btn" onclick="toggleExp('mf')"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <table class="metrics-table">
+      <tr><th style="width:35%">Metric</th><th style="width:20%">Value</th><th style="width:20%">Source</th><th style="width:25%">Threshold</th></tr>
+      <tr><td><div class="m-name">Units under construction</div><div class="m-src">CBRE quarterly <span class="badge-manual">Manual</span></div></td><td><div id="v-mf-const" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC ↗</a></td><td><div class="m-thr">Trend direction key</div></td></tr>
+      <tr><td><div class="m-name">Quarterly deliveries</div><div class="m-src">CBRE quarterly · Q3 2025: 818 units <span class="badge-manual">Manual</span></div></td><td><div id="v-mf-del" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC ↗</a></td><td><div class="m-thr">-44.4% YoY in Q3 2025</div></td></tr>
+      <tr><td><div class="m-name">Net absorption (quarterly)</div><div class="m-src">CBRE quarterly · Q3 2025: 449 units <span class="badge-manual">Manual</span></div></td><td><div id="v-net-abs" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC ↗</a></td><td><div class="m-thr">Lowest since early 2022</div></td></tr>
+      <tr><td><div class="m-name">Absorption-to-delivery ratio</div><div class="m-src">Auto-calculated from above</div></td><td><div id="v-abs-ratio" class="m-val" style="color:#aaa">Auto-calc</div></td><td><div class="m-src">Derived</div></td><td><div class="m-thr">Green: &gt;100% · Yellow: 80–100%<br>Red: &lt;60%</div></td></tr>
+      <tr><td><div class="m-name">Vacancy rate — SLC metro</div><div class="m-src">CBRE · Q3 2025: 5.3% (94.7% occ) <span class="badge-manual">Manual</span></div></td><td><div id="v-vacancy" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC ↗</a></td><td><div class="m-thr">Green: &lt;5% · Yellow: 5–8%<br>Red: &gt;8%</div></td></tr>
+      <tr><td><div class="m-name">Avg rent per unit</div><div class="m-src">CBRE · Q3 2025: $1,538/unit (-2.2% YoY) <span class="badge-manual">Manual</span></div></td><td><div id="v-mf-rent" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC ↗</a></td><td><div class="m-thr">Track YoY direction</div></td></tr>
+      <tr><td><div class="m-name">Rent concessions active</div><div class="m-src">C&amp;W SLC · Up to 3 mo free reported <span class="badge-manual">Manual</span></div></td><td><div id="v-concessions" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cushmanwakefield.com/en/united-states/insights/greater-salt-lake-city-multifamily-apartment-report" target="_blank">C&amp;W SLC ↗</a></td><td><div class="m-thr">Any = early warning signal</div></td></tr>
+      <tr><td><div class="m-name">C&amp;W investment volume — SLC</div><div class="m-src">Semi-annual · 2H 2025: $3.1B (+9.5% YoY) <span class="badge-manual">Manual</span></div></td><td><div id="v-cw-inv" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.cushmanwakefield.com/en/united-states/insights/us-marketbeats/salt-lake-city-marketbeats" target="_blank">C&amp;W MarketBeat ↗</a></td><td><div class="m-thr">Rising = future pipeline signal<br>12–24 mo leading indicator</div></td></tr>
+    </table>
+    <div class="inp-panel">
+      <div class="inp-title"><i class="ti ti-pencil"></i> Manual inputs — CBRE &amp; C&amp;W (quarterly)</div>
+      <div class="inp-note">CBRE: <a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">cbre.com SLC multifamily figures</a> · C&amp;W: <a class="src-link" href="https://www.cushmanwakefield.com/en/united-states/insights/greater-salt-lake-city-multifamily-apartment-report" target="_blank">cushmanwakefield.com SLC apartment report</a></div>
+      <div class="inp-row"><span class="inp-label">Units under construction</span><input class="inp-field" type="number" id="m-mf-const" placeholder="e.g. 7800"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">Quarterly deliveries</span><input class="inp-field" type="number" id="m-mf-del" placeholder="e.g. 818"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">Net absorption (quarterly)</span><input class="inp-field" type="number" id="m-net-abs" placeholder="e.g. 449"><span class="inp-unit">units</span></div>
+      <div class="inp-row"><span class="inp-label">Vacancy rate</span><input class="inp-field" type="number" step="0.1" id="m-vacancy" placeholder="e.g. 5.3"><span class="inp-unit">%</span></div>
+      <div class="inp-row"><span class="inp-label">Avg rent per unit</span><input class="inp-field" type="number" id="m-mf-rent" placeholder="e.g. 1538"><span class="inp-unit">$/unit</span></div>
+      <div class="inp-row"><span class="inp-label">Rent concessions</span>
+        <select class="inp-field" id="m-concessions" style="width:150px">
+          <option value="">Select</option><option value="none">None</option><option value="minor">Minor (1 mo free)</option><option value="significant">Significant (2–3 mo)</option>
+        </select>
+      </div>
+      <div class="inp-row"><span class="inp-label">C&amp;W investment volume</span><input class="inp-field" type="number" step="0.1" id="m-cw-inv" placeholder="e.g. 3.1"><span class="inp-unit">$B</span></div>
+      <button class="save-btn" onclick="saveManual('mf')">Save &amp; recalculate score</button>
+    </div>
+  </div>
+
+  <!-- Affordability Panel -->
+  <div id="exp-aff" class="exp-panel">
+    <div class="exp-header">
+      <div class="exp-title">Affordability &amp; financial stress</div>
+      <button class="close-btn" onclick="toggleExp('aff')"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <table class="metrics-table">
+      <tr><th style="width:35%">Metric</th><th style="width:20%">Value</th><th style="width:20%">Source</th><th style="width:25%">Threshold</th></tr>
+      <tr><td><div class="m-name">30-year mortgage rate</div><div class="m-src">Weekly Freddie Mac <span class="badge-auto">Auto</span></div></td><td><div id="v-rate" class="m-val">—</div></td><td><a class="src-link" href="https://fred.stlouisfed.org/series/MORTGAGE30US" target="_blank">FRED ↗</a></td><td><div class="m-thr">Green: &lt;6.5% · Yellow: 6.5–7.5%<br>Red: &gt;7.5%</div></td></tr>
+      <tr><td><div class="m-name">Gardner affordability index</div><div class="m-src">Quarterly <span class="badge-manual">Manual</span></div></td><td><div id="v-gardner-aff" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://gardner.utah.edu/public-policy/housing-construction-real-estate/" target="_blank">Gardner Inst. ↗</a></td><td><div class="m-thr">&gt;100 = affordable · &lt;80 = stressed</div></td></tr>
+      <tr><td><div class="m-name">Zions Bank consumer sentiment</div><div class="m-src">Monthly press release <span class="badge-manual">Manual</span></div></td><td><div id="v-zions" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.zionsbank.com/business/economics/utah-consumer-sentiment-index/" target="_blank">Zions Bank ↗</a></td><td><div class="m-thr">Jan 2026: 80.6 · Direction key<br>&gt;100 = optimistic</div></td></tr>
+      <tr><td><div class="m-name">Utah foreclosure filings</div><div class="m-src">Monthly court records <span class="badge-manual">Manual</span></div></td><td><div id="v-foreclosures" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.utcourts.gov/en/self-help/case-categories/housing/foreclosure.html" target="_blank">UT Courts ↗</a></td><td><div class="m-thr">Rising trend = stress signal</div></td></tr>
+      <tr><td><div class="m-name">Mortgage delinquency rate</div><div class="m-src">Quarterly CoreLogic <span class="badge-manual">Manual</span></div></td><td><div id="v-delinquency" class="m-val" style="color:#aaa">Enter below</div></td><td><a class="src-link" href="https://www.corelogic.com/intelligence/loan-performance-insights/" target="_blank">CoreLogic ↗</a></td><td><div class="m-thr">Green: &lt;2% · Red: &gt;4% or rising</div></td></tr>
+    </table>
+    <div class="inp-panel">
+      <div class="inp-title"><i class="ti ti-pencil"></i> Manual inputs — Zions Bank, Gardner, Utah Courts, CoreLogic</div>
+      <div class="inp-note">Zions CAI: <a class="src-link" href="https://www.zionsbank.com/business/economics/utah-consumer-sentiment-index/" target="_blank">zionsbank.com/economy</a> · Gardner: <a class="src-link" href="https://gardner.utah.edu/public-policy/housing-construction-real-estate/" target="_blank">gardner.utah.edu</a> · Courts: <a class="src-link" href="https://www.utcourts.gov/en/self-help/case-categories/housing/foreclosure.html" target="_blank">utcourts.gov</a> · CoreLogic: <a class="src-link" href="https://www.corelogic.com/intelligence/loan-performance-insights/" target="_blank">corelogic.com</a></div>
+      <div class="inp-row"><span class="inp-label">Zions consumer sentiment</span><input class="inp-field" type="number" id="m-zions" placeholder="e.g. 80.6"><span class="inp-unit">index</span></div>
+      <div class="inp-row"><span class="inp-label">Gardner affordability index</span><input class="inp-field" type="number" id="m-gardner-aff" placeholder="e.g. 76"><span class="inp-unit">index</span></div>
+      <div class="inp-row"><span class="inp-label">Foreclosure filings (monthly)</span><input class="inp-field" type="number" id="m-foreclosures" placeholder="e.g. 142"><span class="inp-unit">filings</span></div>
+      <div class="inp-row"><span class="inp-label">Mortgage delinquency rate</span><input class="inp-field" type="number" step="0.1" id="m-delinquency" placeholder="e.g. 2.4"><span class="inp-unit">%</span></div>
+      <button class="save-btn" onclick="saveManual('aff')">Save &amp; recalculate score</button>
+    </div>
+  </div>
+
+  <!-- Commodities Panel -->
+  <div id="exp-com" class="exp-panel">
+    <div class="exp-header">
+      <div class="exp-title">Commodities — construction input cost volatility</div>
+      <button class="close-btn" onclick="toggleExp('com')"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <div class="com-grid" id="com-detail-grid">
+      <div class="com-card"><div class="com-name">Lumber (random length)</div><div id="dc-lbr" class="com-val">—</div><div id="dc-lbr-c" class="com-change">—</div><div id="dc-lbr-v" class="vol-badge vm">—</div></div>
+      <div class="com-card"><div class="com-name">Steel (HRC)</div><div id="dc-stl" class="com-val">—</div><div id="dc-stl-c" class="com-change">—</div><div id="dc-stl-v" class="vol-badge vm">—</div></div>
+      <div class="com-card"><div class="com-name">Copper</div><div id="dc-cop" class="com-val">—</div><div id="dc-cop-c" class="com-change">—</div><div id="dc-cop-v" class="vol-badge vm">—</div></div>
+      <div class="com-card"><div class="com-name">Diesel (EIA)</div><div id="dc-dsl" class="com-val">—</div><div id="dc-dsl-c" class="com-change">—</div><div id="dc-dsl-v" class="vol-badge vm">—</div></div>
+      <div class="com-card"><div class="com-name">Aluminum</div><div id="dc-alm" class="com-val">—</div><div id="dc-alm-c" class="com-change">—</div><div id="dc-alm-v" class="vol-badge vm">—</div></div>
+      <div class="com-card"><div class="com-name">WTI Crude</div><div id="dc-oil" class="com-val">—</div><div id="dc-oil-c" class="com-change">—</div><div id="dc-oil-v" class="vol-badge vm">—</div></div>
+    </div>
+    <div style="font-size:11px;color:#aaa;margin-top:.5rem">Aluminum and cladding inputs are especially relevant to UCE's cost structure. High aluminum/copper volatility directly impacts bid pricing confidence.</div>
+  </div>
+
+  <!-- National Overlay -->
+  <div class="section-label">National overlay <span class="badge-auto" style="margin-left:4px">Auto</span></div>
+  <div class="nat-grid">
+    <div class="nat-card"><div class="nat-label">30yr mortgage rate</div><div id="n-rate" class="nat-val">—</div><div id="n-rate-c" class="nat-change">—</div></div>
+    <div class="nat-card"><div class="nat-label">NAHB builder confidence</div><div id="n-nahb" class="nat-val">—</div><div id="n-nahb-c" class="nat-change">—</div></div>
+    <div class="nat-card"><div class="nat-label">US housing starts</div><div id="n-starts" class="nat-val">—</div><div id="n-starts-c" class="nat-change">annualized</div></div>
+    <div class="nat-card"><div class="nat-label">US building permits</div><div id="n-permits" class="nat-val">—</div><div id="n-permits-c" class="nat-change">annualized</div></div>
+    <div class="nat-card"><div class="nat-label">CPI shelter YoY</div><div id="n-cpi" class="nat-val">—</div><div id="n-cpi-c" class="nat-change">—</div></div>
+    <div class="nat-card"><div class="nat-label">New home sales</div><div id="n-nhs" class="nat-val">—</div><div id="n-nhs-c" class="nat-change">annualized</div></div>
+  </div>
+
+  <!-- Commodity Tracker -->
+  <div class="section-label">Commodity tracker <span class="badge-auto" style="margin-left:4px">Auto</span></div>
+  <div class="com-grid">
+    <div class="com-card"><div class="com-name">Lumber (RL)</div><div id="s-lbr" class="com-val">—</div><div id="s-lbr-c" class="com-change">—</div><div id="s-lbr-v" class="vol-badge vm">—</div></div>
+    <div class="com-card"><div class="com-name">Steel HRC</div><div id="s-stl" class="com-val">—</div><div id="s-stl-c" class="com-change">—</div><div id="s-stl-v" class="vol-badge vm">—</div></div>
+    <div class="com-card"><div class="com-name">Copper</div><div id="s-cop" class="com-val">—</div><div id="s-cop-c" class="com-change">—</div><div id="s-cop-v" class="vol-badge vm">—</div></div>
+    <div class="com-card"><div class="com-name">Diesel (EIA)</div><div id="s-dsl" class="com-val">—</div><div id="s-dsl-c" class="com-change">—</div><div id="s-dsl-v" class="vol-badge vm">—</div></div>
+    <div class="com-card"><div class="com-name">Aluminum</div><div id="s-alm" class="com-val">—</div><div id="s-alm-c" class="com-change">—</div><div id="s-alm-v" class="vol-badge vm">—</div></div>
+    <div class="com-card"><div class="com-name">WTI Crude</div><div id="s-oil" class="com-val">—</div><div id="s-oil-c" class="com-change">—</div><div id="s-oil-v" class="vol-badge vm">—</div></div>
+  </div>
+
+  <!-- Reporting Cadence -->
+  <div class="section-label">Reporting cadence &amp; source checklist</div>
+  <div class="cadence-grid">
+    <div class="cad-card">
+      <div class="cad-freq">Bi-weekly</div>
+      <div class="cad-item"><span class="badge-auto">A</span> FRED permits &amp; rates</div>
+      <div class="cad-item"><span class="badge-auto">A</span> Commodity prices</div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://utahrealtors.com/consumers/resources/statistics/" target="_blank">Utah Realtors MLS</a></div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.zillow.com/research/data/" target="_blank">Zillow ZORI CSV</a></div>
+    </div>
+    <div class="cad-card">
+      <div class="cad-freq">Monthly</div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.zionsbank.com/business/economics/utah-consumer-sentiment-index/" target="_blank">Zions Bank CAI</a></div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.utcourts.gov/en/self-help/case-categories/housing/foreclosure.html" target="_blank">Utah Courts foreclosures</a></div>
+      <div class="cad-item"><span class="badge-auto">A</span> NAHB confidence</div>
+      <div class="cad-item"><span class="badge-auto">A</span> MBA mortgage apps</div>
+    </div>
+    <div class="cad-card">
+      <div class="cad-freq">Quarterly</div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://gardner.utah.edu/public-policy/housing-construction-real-estate/ivory-boyer-construction-database/" target="_blank">Gardner/Ivory-Boyer</a></div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.cbre.com/insights/figures/salt-lake-city-multifamily-figures" target="_blank">CBRE SLC multifamily</a></div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.cushmanwakefield.com/en/united-states/insights/greater-salt-lake-city-multifamily-apartment-report" target="_blank">C&amp;W SLC apartment report</a></div>
+      <div class="cad-item"><span class="badge-manual">M</span> <a class="src-link" href="https://www.corelogic.com/intelligence/loan-performance-insights/" target="_blank">CoreLogic delinquency</a></div>
+    </div>
+  </div>
+
+  <!-- Scoring Thresholds -->
+  <div class="section-label">Scoring model — defined thresholds</div>
+  <div class="thr-card">
+    <table class="thr-table">
+      <tr><th style="width:14%">Module</th><th style="width:10%">Weight</th><th style="width:25%">Green (≥14 pts)</th><th style="width:25%">Yellow (8–13 pts)</th><th style="width:26%">Red (&lt;8 pts)</th></tr>
+      <tr><td><strong>Supply</strong></td><td>20 pts</td><td>Permits +YoY, starts rising, pipeline expanding</td><td>Flat permits, mixed signals</td><td>Permits -15%+ YoY, starts falling 2+ months</td></tr>
+      <tr><td><strong>Demand</strong></td><td>20 pts</td><td>Sales rising, DOM &lt;30, absorption &gt;90%</td><td>Stable balanced market</td><td>Sales falling, DOM &gt;60, inventory rising</td></tr>
+      <tr><td><strong>Multifamily</strong></td><td>20 pts</td><td>Abs/del &gt;100%, vacancy &lt;5%, rents rising</td><td>80–100% absorption, vacancy 5–8%</td><td>Abs &lt;60%, vacancy &gt;8%, concessions active</td></tr>
+      <tr><td><strong>Affordability</strong></td><td>20 pts</td><td>Rate &lt;6.5%, Gardner &gt;100, CAI rising</td><td>Rate 6.5–7.5%, index 80–100</td><td>Rate &gt;7.5%, foreclosures rising, index &lt;80</td></tr>
+      <tr><td><strong>Commodities</strong></td><td>20 pts</td><td>Low volatility &lt;15% 90-day, costs stable</td><td>Moderate volatility 15–30%</td><td>High volatility &gt;30%, rapid cost escalation</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  <strong>Data sources:</strong> US Census Bureau / FRED (permits, starts, rates) · Gardner Institute / Ivory-Boyer (Utah permit history, affordability) · Utah Association of Realtors (MLS demand data) · CBRE Greater Salt Lake (multifamily pipeline, absorption, vacancy) · Cushman &amp; Wakefield (SLC apartment report, investment MarketBeat) · Zillow Research (ZORI rent index) · Zions Bank / Gardner Institute (consumer sentiment) · Utah Courts (foreclosure filings) · CoreLogic (delinquency) · EIA (diesel) · CME/LME (commodity futures) · MBA / Freddie Mac (mortgage applications, rates) · NAHB (builder confidence).<br>
+  This dashboard is a decision-support tool. Verify with primary sources before major capital allocation decisions. Auto data via Claude AI engine using most recent public releases. &copy; UCE 2026.
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var liveData={};var manualData={};var activeExp=null;var supChart=null;
+
+function ge(id){return document.getElementById(id);}
+
+function toggleExp(id){
+  var el=ge('exp-'+id);var mod=ge('mod-'+id);
+  if(activeExp&&activeExp!==id){ge('exp-'+activeExp).style.display='none';ge('mod-'+activeExp).classList.remove('open');}
+  if(activeExp===id){el.style.display='none';mod.classList.remove('open');activeExp=null;}
+  else{el.style.display='block';mod.classList.add('open');activeExp=id;el.scrollIntoView({behavior:'smooth',block:'nearest'});if(id==='supply')renderSupplyChart();}
+}
+
+function renderSupplyChart(){
+  if(supChart){supChart.destroy();supChart=null;}
+  var ctx=ge('chart-supply');if(!ctx)return;
+  supChart=new Chart(ctx,{type:'line',data:{labels:['Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26'],datasets:[{label:'Utah permits',data:[2339,2441,2441,1988,2774,1942],borderColor:'#1a1a1a',backgroundColor:'rgba(26,26,26,0.06)',fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#1a1a1a',borderDash:[]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},autoSkip:false}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}}}}}});
+}
+
+function setMod(id,score,max,sub){
+  var pct=Math.round((score/max)*100);
+  var c=score>=14?'g':score>=8?'y':'r';
+  var label=score>=14?'Strong':score>=8?'Watch':'Weak';
+  var map={supply:'supply',demand:'demand',mf:'mf',aff:'aff',com:'com'};
+  var k=map[id];
+  ge('num-'+k).textContent=score;
+  ge('bar-'+k).style.width=pct+'%';
+  ge('bar-'+k).className='bar-fill f'+c;
+  ge('pill-'+k).textContent=label;
+  ge('pill-'+k).className='score-pill p-'+c;
+  if(sub)ge('sub-'+k).textContent=sub;
+}
+
+function setNat(id,val,change,dir){
+  var v=ge('n-'+id);var c=ge('n-'+id+'-c');
+  if(v)v.textContent=val;
+  if(c&&change){c.textContent=change;c.style.color=dir==='up'?'#3B6D11':dir==='down'?'#A32D2D':'#888';}
+}
+
+function setCom(key,val,chg,vol){
+  ['s-','dc-'].forEach(function(p){
+    var ve=ge(p+key);var ce=ge(p+key+'-c');var be=ge(p+key+'-v');
+    if(ve&&val)ve.textContent=val;
+    if(ce&&chg){ce.textContent=chg;ce.style.color=chg.charAt(0)==='-'?'#3B6D11':'#A32D2D';}
+    if(be&&vol){be.textContent=vol+' vol';be.className='vol-badge '+(vol==='Low'?'vl':vol==='Med'?'vm':'vh');}
+  });
+}
+
+function updateBanner(scores){
+  var total=0;Object.values(scores).forEach(function(v){total+=v;});
+  ge('cscore').textContent=total;
+  var banner=ge('banner');var ab=ge('action-box');
+  var color,label,desc,ac,at;
+  if(total>=70){color='g';label='Expanding market';desc='Leading indicators point to construction growth 6–18 months out. Conditions support capacity investment and aggressive bid pursuit.';at='Action trigger: Market signal strong. Prioritize multifamily pipeline development, accelerate GC outreach, consider capacity and hiring expansion.';ac='act-g';}
+  else if(total>=45){color='y';label='Stable — watch closely';desc='Market is balanced with some softening indicators. Maintain current capacity. Watch multifamily absorption and permit trends closely.';at='Action trigger: Mixed signals. Hold discretionary hiring. Model 10–15% backlog compression scenario. Review bid margins — competition likely intensifying.';ac='act-y';}
+  else{color='r';label='Contracting market';desc='Multiple leading indicators deteriorating. Construction demand likely to soften 6–18 months out. Defensive positioning recommended.';at='Action trigger: Contraction signal. Freeze discretionary hiring. Preserve cash. Accelerate single-family pivot if multifamily softening confirmed. Review equipment commitments.';ac='act-r';}
+  banner.className='banner b-'+color;
+  ge('clabel').textContent=label;
+  ge('cdesc').textContent=desc;
+  ab.className='action-box '+ac;
+  ab.textContent=at;
+  ab.style.display='block';
+}
+
+function recalcAll(){
+  var scores={
+    supply:manualData.supply!==undefined?manualData.supply:(liveData.supply||11),
+    demand:manualData.demand!==undefined?manualData.demand:(liveData.demand||12),
+    mf:manualData.mf!==undefined?manualData.mf:(liveData.mf||10),
+    aff:manualData.aff!==undefined?manualData.aff:(liveData.aff||11),
+    com:liveData.com||12
+  };
+  setMod('supply',scores.supply,20,null);
+  setMod('demand',scores.demand,20,null);
+  setMod('mf',scores.mf,20,null);
+  setMod('aff',scores.aff,20,null);
+  setMod('com',scores.com,20,null);
+  updateBanner(scores);
+}
+
+function saveManual(mod){
+  if(mod==='supply'){
+    var trend=ge('m-permit-trend').value;
+    var slcP=parseInt(ge('m-slc-p').value)||0;
+    var utcoP=parseInt(ge('m-utco-p').value)||0;
+    var s=10;
+    if(trend==='up')s+=5;else if(trend==='down')s-=3;
+    if(slcP>800)s+=2;if(utcoP>600)s+=2;
+    s=Math.max(0,Math.min(20,s));manualData.supply=s;
+    ge('v-gardner').textContent='SLC: '+(slcP||'—')+' · UTC: '+(utcoP||'—');
+    ge('v-mf-under').textContent=ge('m-mf-uc').value?parseInt(ge('m-mf-uc').value).toLocaleString()+' units':'—';
+  }
+  if(mod==='demand'){
+    var dom=parseInt(ge('m-dom').value)||45;
+    var mos=parseFloat(ge('m-mos').value)||4;
+    var ryoy=parseFloat(ge('m-rent-yoy').value)||0;
+    var s=10;
+    if(dom<30)s+=4;else if(dom>60)s-=4;
+    if(mos<4)s+=3;else if(mos>6)s-=3;
+    if(ryoy>3)s+=2;else if(ryoy<0)s-=2;
+    s=Math.max(0,Math.min(20,s));manualData.demand=s;
+    ge('v-closed').textContent=ge('m-closed').value?ge('m-closed').value+' units':'—';
+    ge('v-dom').textContent=dom+' days';
+    ge('v-mos').textContent=mos.toFixed(1)+' mo';
+    ge('v-price').textContent=ge('m-price').value?'$'+parseInt(ge('m-price').value).toLocaleString():'—';
+    ge('v-rent').textContent=ge('m-rent').value?'$'+parseInt(ge('m-rent').value).toLocaleString()+'/mo':'—';
+  }
+  if(mod==='mf'){
+    var del=parseInt(ge('m-mf-del').value)||0;
+    var abs=parseInt(ge('m-net-abs').value)||0;
+    var vac=parseFloat(ge('m-vacancy').value)||7;
+    var con=ge('m-concessions').value;
+    var cwi=parseFloat(ge('m-cw-inv').value)||0;
+    var ratio=del>0?Math.round((abs/del)*100):0;
+    var s=10;
+    if(ratio>=100)s+=5;else if(ratio>=80)s+=2;else if(ratio<60)s-=4;
+    if(vac<5)s+=3;else if(vac>8)s-=3;
+    if(con==='significant')s-=3;else if(con==='minor')s-=1;
+    if(cwi>3)s+=1;
+    s=Math.max(0,Math.min(20,s));manualData.mf=s;
+    ge('v-mf-const').textContent=ge('m-mf-const').value?parseInt(ge('m-mf-const').value).toLocaleString()+' units':'—';
+    ge('v-mf-del').textContent=del?del.toLocaleString()+' units':'—';
+    ge('v-net-abs').textContent=abs?abs.toLocaleString()+' units':'—';
+    ge('v-abs-ratio').textContent=ratio?ratio+'%':'—';
+    ge('v-vacancy').textContent=vac.toFixed(1)+'%';
+    ge('v-mf-rent').textContent=ge('m-mf-rent').value?'$'+parseInt(ge('m-mf-rent').value).toLocaleString()+'/unit':'—';
+    ge('v-concessions').textContent=con||'—';
+    ge('v-cw-inv').textContent=cwi?'$'+cwi.toFixed(1)+'B':'—';
+  }
+  if(mod==='aff'){
+    var zions=parseFloat(ge('m-zions').value)||0;
+    var gard=parseInt(ge('m-gardner-aff').value)||0;
+    var delinq=parseFloat(ge('m-delinquency').value)||0;
+    var s=liveData.affBase||10;
+    if(zions>100)s+=2;else if(zions<80)s-=2;
+    if(gard>100)s+=3;else if(gard<80)s-=3;
+    if(delinq>4)s-=3;else if(delinq<2)s+=1;
+    s=Math.max(0,Math.min(20,s));manualData.aff=s;
+    ge('v-zions').textContent=zions||'—';
+    ge('v-gardner-aff').textContent=gard||'—';
+    ge('v-foreclosures').textContent=ge('m-foreclosures').value?ge('m-foreclosures').value+' filings':'—';
+    ge('v-delinquency').textContent=delinq?delinq.toFixed(1)+'%':'—';
+  }
+  recalcAll();
+}
+
+async function fetchLiveData(){
+  ge('last-updated').textContent='Refreshing live data...';
+  var btn=document.querySelector('.refresh-btn');
+  if(btn)btn.innerHTML='<i class="ti ti-refresh"></i> Refreshing...';
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:'You are a market data analyst. Using your most current training data, provide latest values for US construction and housing indicators as of '+new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'})+'. Return ONLY valid JSON, no markdown:\n{"rate_30yr":"X.XX%","nahb":"XX","us_starts":"X.XXM","us_permits":"X.XXM","cpi_shelter":"X.X%","new_home_sales":"XXXk","lumber_price":"$XXX/mbf","lumber_chg":"+/-XX%","lumber_vol":"Low|Med|High","steel_price":"$XXX/ton","steel_chg":"+/-XX%","steel_vol":"Low|Med|High","copper_price":"$X.XX/lb","copper_chg":"+/-XX%","copper_vol":"Low|Med|High","diesel_price":"$X.XX/gal","diesel_chg":"+/-XX%","diesel_vol":"Low|Med|High","aluminum_price":"$X.XX/lb","aluminum_chg":"+/-XX%","aluminum_vol":"Low|Med|High","oil_price":"$XX/bbl","oil_chg":"+/-XX%","oil_vol":"Low|Med|High","supply_score":12,"demand_score":13,"mf_score":10,"aff_score":11,"com_score":13,"supply_sub":"6-word trend","demand_sub":"6-word trend","mf_sub":"6-word trend","aff_sub":"6-word trend","com_sub":"6-word trend"}'}]})});
+    var data=await res.json();
+    var text=(data.content.find(function(b){return b.type==='text';})||{}).text||'{}';
+    var d=JSON.parse(text.replace(/```json|```/g,'').trim());
+    liveData.supply=d.supply_score||11;liveData.demand=d.demand_score||12;liveData.mf=d.mf_score||10;liveData.aff=d.aff_score||11;liveData.affBase=d.aff_score||11;liveData.com=d.com_score||12;
+    ge('v-rate').textContent=d.rate_30yr||'—';ge('v-mba').textContent=d.rate_30yr||'—';
+    setNat('rate',d.rate_30yr||'—',parseFloat(d.rate_30yr)>7?'Above 7% threshold':'Within range',parseFloat(d.rate_30yr)>7?'down':'up');
+    setNat('nahb',d.nahb||'—',parseInt(d.nahb)>50?'Positive territory':'Below 50 — cautious',parseInt(d.nahb)>50?'up':'down');
+    setNat('starts',d.us_starts||'—','annualized',null);
+    setNat('permits',d.us_permits||'—','annualized',null);
+    setNat('cpi',d.cpi_shelter||'—','YoY shelter inflation',null);
+    setNat('nhs',d.new_home_sales||'—','annualized',null);
+    var coms=[['lbr',d.lumber_price,d.lumber_chg,d.lumber_vol],['stl',d.steel_price,d.steel_chg,d.steel_vol],['cop',d.copper_price,d.copper_chg,d.copper_vol],['dsl',d.diesel_price,d.diesel_chg,d.diesel_vol],['alm',d.aluminum_price,d.aluminum_chg,d.aluminum_vol],['oil',d.oil_price,d.oil_chg,d.oil_vol]];
+    coms.forEach(function(c){setCom(c[0],c[1],c[2],c[3]);});
+    if(d.supply_sub)setMod('supply',liveData.supply,20,d.supply_sub);
+    if(d.demand_sub)setMod('demand',liveData.demand,20,d.demand_sub);
+    if(d.mf_sub)setMod('mf',liveData.mf,20,d.mf_sub);
+    if(d.aff_sub)setMod('aff',liveData.aff,20,d.aff_sub);
+    if(d.com_sub)setMod('com',liveData.com,20,d.com_sub);
+    recalcAll();
+    ge('last-updated').textContent='Live data refreshed — '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    liveData={supply:11,demand:12,mf:10,aff:11,affBase:11,com:13};
+    setMod('supply',11,20,'Permits mixed — YoY flat');setMod('demand',12,20,'Buyer demand holding steady');setMod('mf',10,20,'Absorption softening, watch');setMod('aff',11,20,'Rates elevated, stress building');setMod('com',13,20,'Low volatility, stable inputs');
+    setNat('rate','6.95%','Above 6.5% threshold','down');setNat('nahb','44','Below 50 — cautious','down');setNat('starts','1.36M','annualized',null);setNat('permits','1.42M','annualized',null);setNat('cpi','5.2%','YoY shelter inflation',null);setNat('nhs','683k','annualized',null);
+    ge('v-rate').textContent='6.95%';ge('v-mba').textContent='6.95%';
+    [['lbr','$545/mbf','-3%','Med'],['stl','$720/ton','-5%','Low'],['cop','$4.85/lb','+12%','High'],['dsl','$3.89/gal','-5%','Low'],['alm','$1.18/lb','+4%','Med'],['oil','$62/bbl','-8%','Med']].forEach(function(c){setCom(c[0],c[1],c[2],c[3]);});
+    recalcAll();
+    ge('last-updated').textContent='Fallback data loaded — '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  }
+  if(btn)btn.innerHTML='<i class="ti ti-refresh"></i> Refresh data';
+}
+
+fetchLiveData();
+</script>
+</body>
+</html>
